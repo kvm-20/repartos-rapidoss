@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repartos Rápidos SAS — Admin</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<!-- ── Sidebar ───────────────────────────── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo">R</div>
+    <div>
+      <div class="brand-name">Repartos</div>
+      <div class="brand-sub">Rápidos SAS</div>
+    </div>
+  </div>
+
+  <span class="sidebar-section-label">Menú principal</span>
+
+  <button class="nav-item admin-only" data-page="nuevo-envio" onclick="navigate('nuevo-envio')">
+    <div class="nav-dot"></div>
+    Nuevo Envío
+  </button>
+  <button class="nav-item admin-only" data-page="dashboard" onclick="navigate('dashboard')">
+    <div class="nav-dot"></div>
+    Dashboard
+  </button>
+  <button class="nav-item admin-only" data-page="paquetes" onclick="navigate('paquetes')">
+    <div class="nav-dot"></div>
+    Paquetes
+  </button>
+  <button class="nav-item admin-only" data-page="repartidores" onclick="navigate('repartidores')">
+    <div class="nav-dot"></div>
+    Repartidores
+  </button>
+  <button class="nav-item admin-only" data-page="reportes" onclick="navigate('reportes')">
+    <div class="nav-dot"></div>
+    Reportes
+  </button>
+  
+  <button class="nav-item cliente-only" data-page="mis-pedidos" onclick="navigate('mis-pedidos')" style="display:none">
+    <div class="nav-dot"></div>
+    Mis Pedidos
+  </button>
+
+  <div class="sidebar-footer">
+    <div class="avatar" id="sidebar-avatar">AD</div>
+    <div style="flex:1">
+      <div class="footer-name" id="sidebar-name">Administrador</div>
+      <div class="footer-email" id="sidebar-role">Admin</div>
+    </div>
+    <button onclick="doLogout()" title="Cerrar sesión" style="background:none;border:none;cursor:pointer;color:rgba(160,160,192,0.8);font-size:16px;padding:4px;">🚪</button>
+  </div>
+</aside>
+
+<!-- ── Main ──────────────────────────────── -->
+<main class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <nav class="breadcrumb" id="breadcrumb">
+      <a href="#">Inicio</a> / <a href="#">Envíos</a> / <span class="current">Dashboard</span>
+    </nav>
+    <div class="topbar-right">
+      <div class="notif-btn">
+        🔔
+        <span class="notif-dot"></span>
+      </div>
+      <div class="avatar avatar-sm">AD</div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: NUEVO ENVÍO ════════════════ -->
+  <div id="page-nuevo-envio" class="page">
+    <div class="page-content">
+      <div class="page-title">Registrar nuevo paquete</div>
+
+      <div class="form-layout">
+        <!-- Form -->
+        <div class="card card-body" id="form-envio">
+          <div style="font-size:15px;font-weight:600;margin-bottom:4px">Información del envío</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:24px">Completa todos los campos para registrar un nuevo paquete</div>
+
+          <!-- Stepper -->
+          <div class="stepper">
+            <div class="step active">
+              <div class="step-circle">1</div>
+              <div class="step-label">Datos básicos</div>
+            </div>
+            <div class="step-line"></div>
+            <div class="step">
+              <div class="step-circle">2</div>
+              <div class="step-label">Asignación</div>
+            </div>
+            <div class="step-line"></div>
+            <div class="step">
+              <div class="step-circle">3</div>
+              <div class="step-label">Confirmación</div>
+            </div>
+          </div>
+
+          <!-- Remitente -->
+          <div class="form-section-title">Remitente</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nombre completo</label>
+              <input class="form-control" type="text" placeholder="Ej: Carlos López Martínez" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Teléfono</label>
+              <div class="phone-row">
+                <input class="form-control" type="text" value="+57" />
+                <input class="form-control" type="text" placeholder="300 000 0000" />
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dirección de recogida</label>
+            <input class="form-control" type="text" placeholder="Calle, número, barrio, ciudad" />
+          </div>
+
+          <!-- Destinatario -->
+          <div class="form-section-title">Destinatario</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nombre completo</label>
+              <input class="form-control" type="text" placeholder="Ej: María Torres Gómez" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Teléfono</label>
+              <div class="phone-row">
+                <input class="form-control" type="text" value="+57" />
+                <input class="form-control" type="text" placeholder="310 000 0000" />
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dirección de entrega</label>
+            <input class="form-control" type="text" placeholder="Calle, número, barrio, ciudad" />
+          </div>
+
+          <!-- Dimensiones -->
+          <div class="form-section-title">Dimensiones del paquete</div>
+          <div class="form-row-4" style="margin-bottom:16px">
+            <div class="form-group">
+              <label class="form-label">Peso (kg)</label>
+              <input class="form-control" type="number" placeholder="0.0" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Largo (cm)</label>
+              <input class="form-control" type="number" placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ancho (cm)</label>
+              <input class="form-control" type="number" placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Alto (cm)</label>
+              <input class="form-control" type="number" placeholder="0" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tipo de contenido</label>
+            <div class="tipo-chips">
+              <button class="chip active" onclick="selectChip(this)">Documentos</button>
+              <button class="chip" onclick="selectChip(this)">Electrónico</button>
+              <button class="chip" onclick="selectChip(this)">Ropa</button>
+              <button class="chip" onclick="selectChip(this)">Alimentos</button>
+              <button class="chip" onclick="selectChip(this)">Otro</button>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div style="display:flex;justify-content:space-between;margin-top:28px">
+            <button class="btn btn-outline" onclick="navigate('dashboard')">Cancelar</button>
+            <button class="btn btn-primary" onclick="submitForm()">Registrar envío →</button>
+          </div>
+        </div>
+
+        <!-- Sidebar derecho -->
+        <div>
+          <div class="guide-card" style="margin-bottom:16px">
+            <div class="guide-title">📋 Guía automática</div>
+            <div class="guide-text">Al registrar se generará automáticamente el número de guía único.</div>
+            <div class="guide-format-label">Formato</div>
+            <div class="guide-format-value">RR-2025-XXXX</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="metric-card">
+              <div class="metric-label">Hoy enviados</div>
+              <div class="metric-value">24</div>
+              <div class="metric-sub up">↑ 12% vs ayer</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">En ruta</div>
+              <div class="metric-value">18</div>
+              <div class="metric-sub muted">activos ahora</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Entregados</div>
+              <div class="metric-value">156</div>
+              <div class="metric-sub muted">este mes</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Incidencias</div>
+              <div class="metric-value" style="color:var(--coral)">3</div>
+              <div class="metric-sub warn">requieren atención</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: DASHBOARD ══════════════════ -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-content">
+      <div class="flex-between mb-24">
+        <div class="page-title" style="margin-bottom:0">Panel de control</div>
+        <button class="btn btn-primary" onclick="navigate('nuevo-envio')">+ Nuevo envío</button>
+      </div>
+
+      <!-- Métricas -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Hoy enviados</div>
+          <div class="metric-value" id="metric-hoy">0</div>
+          <div class="metric-sub up">↑ 12% vs ayer</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">En ruta</div>
+          <div class="metric-value" id="metric-ruta">0</div>
+          <div class="metric-sub muted">activos ahora</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Entregados</div>
+          <div class="metric-value" id="metric-entregados">0</div>
+          <div class="metric-sub muted">este mes</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Incidencias</div>
+          <div class="metric-value" id="metric-incidencias" style="color:var(--coral)">0</div>
+          <div class="metric-sub warn">requieren atención</div>
+        </div>
+      </div>
+
+      <!-- Tabla + Mapa grid -->
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start">
+
+        <!-- Tabla de envíos -->
+        <div class="card">
+          <div class="card-body" style="padding-bottom:16px">
+            <div class="flex-between mb-16">
+              <div>
+                <div style="font-size:16px;font-weight:600">Envíos recientes</div>
+                <div class="text-muted text-sm" id="dashboard-count">Cargando...</div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="exportarCSV()">↓ Exportar</button>
+            </div>
+            <div class="search-box mb-16">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Buscar por guía o destinatario..." oninput="searchTable(this.value)" />
+            </div>
+            <div class="filters">
+              <button class="filter-btn active" onclick="setFilter(this,'todos')">Todos</button>
+              <button class="filter-btn" onclick="setFilter(this,'ruta')">En ruta</button>
+              <button class="filter-btn" onclick="setFilter(this,'bodega')">Bodega</button>
+              <button class="filter-btn" onclick="setFilter(this,'entregado')">Entregado</button>
+              <button class="filter-btn" onclick="setFilter(this,'incidencia')" style="color:var(--red)">Incidencia</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>N° Guía</th>
+                  <th>Destinatario</th>
+                  <th>Origen → Destino</th>
+                  <th>Repartidor</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-tbody">
+                <!-- Dynamically populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Mapa flota en tiempo real -->
+        <div class="card" style="overflow:hidden">
+          <div class="card-body" style="padding-bottom:12px">
+            <div style="font-size:14px;font-weight:600;margin-bottom:4px">🗺️ Flota en tiempo real</div>
+            <div class="text-muted text-sm">Ubicaciones de repartidores activos</div>
+          </div>
+          <div id="map-flota" style="height:400px;width:100%;"></div>
+          <div class="card-body" style="padding-top:12px">
+            <div id="mapa-leyenda" style="font-size:12px;color:var(--text-muted)">Cargando ubicaciones...</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: PAQUETES ═══════════════════ -->
+  <div id="page-paquetes" class="page">
+    <div class="page-content">
+      <div class="flex-between mb-24">
+        <div class="page-title" style="margin-bottom:0">Todos los Paquetes</div>
+        <button class="btn btn-primary" onclick="navigate('nuevo-envio')">+ Nuevo envío</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>N° Guía</th>
+                <th>Destinatario</th>
+                <th>Origen → Destino</th>
+                <th>Repartidor</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="paquetes-tbody">
+              <!-- Dynamically populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: REPARTIDORES ═══════════════ -->
+  <div id="page-repartidores" class="page">
+    <div class="page-content">
+      <div class="page-title">Flota de Repartidores</div>
+      <!-- Mapa de flota -->
+      <div class="card" style="margin-bottom:24px;overflow:hidden">
+        <div class="card-body" style="padding-bottom:12px">
+          <div style="font-size:14px;font-weight:600">📍 Ubicaciones en tiempo real</div>
+        </div>
+        <div id="map-repartidores" style="height:320px;width:100%;"></div>
+      </div>
+      <!-- Cards de repartidores -->
+      <div class="metrics-grid" id="repartidores-grid">
+        <!-- Dynamically populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: REPORTES ═══════════════════ -->
+  <div id="page-reportes" class="page">
+    <div class="page-content">
+      <div class="page-title">Reportes Operativos</div>
+      <div class="card card-body">
+        <div style="font-size:16px;font-weight:600;margin-bottom:16px">Resumen General</div>
+        <div id="reportes-content" style="color:var(--text-muted);">
+          <!-- Dynamically populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: MIS PEDIDOS (CLIENTE) ═══════════════════ -->
+  <div id="page-mis-pedidos" class="page">
+    <div class="page-content">
+      <div class="page-title">Mis Pedidos</div>
+      
+      <div style="display:grid;grid-template-columns:1fr 400px;gap:20px;align-items:start;">
+        <!-- Lista de pedidos -->
+        <div class="card">
+          <div class="card-body" style="padding-bottom:16px">
+            <div style="font-size:16px;font-weight:600;margin-bottom:8px">Historial de envíos</div>
+            <div class="text-muted text-sm">Selecciona un paquete para ver el detalle y rastreo en vivo.</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>N° Guía</th>
+                  <th>Destino</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="cliente-tbody">
+                <!-- Dynamically populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Detalle de rastreo (Derecha) -->
+        <div class="card" id="cliente-detalle" style="display:none;flex-direction:column;min-height:500px;">
+          <div class="card-body" style="border-bottom:1px solid var(--border)">
+            <div class="flex-between">
+              <div>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px">Rastreo en vivo</div>
+                <div style="font-size:16px;font-weight:700" id="cliente-guia">RR-XXXX</div>
+              </div>
+              <div id="cliente-badge"></div>
+            </div>
+          </div>
+          
+          <div id="cliente-map" style="height:250px;width:100%;background:#e0e0f0"></div>
+          
+          <div class="card-body" style="flex:1">
+            <div id="cliente-rep-info" style="display:none;background:var(--bg);padding:12px;border-radius:10px;margin-bottom:16px;align-items:center;gap:12px">
+              <div class="avatar avatar-sm" id="cliente-rep-avatar" style="background:var(--purple-bg);color:var(--purple-dark)">JP</div>
+              <div>
+                <div style="font-size:11px;color:var(--text-muted)">Repartidor asignado</div>
+                <div style="font-weight:600;font-size:13px" id="cliente-rep-nombre">Juan Pérez</div>
+                <div style="font-size:11px;color:var(--text-muted)" id="cliente-rep-vehiculo">Moto</div>
+              </div>
+            </div>
+            
+            <div style="font-size:14px;font-weight:600;margin-bottom:12px">Historial</div>
+            <div class="timeline" id="cliente-timeline" style="margin-left:8px"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══ MODAL: ASIGNAR REPARTIDOR ═══════════════ -->
+<div id="modal-asignar" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:14px;padding:28px;width:420px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+    <div style="font-size:17px;font-weight:600;margin-bottom:4px">Asignar Repartidor</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:20px" id="modal-asignar-guia">Guía: —</div>
+    <div id="modal-repartidores-lista" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px">
+      <button class="btn btn-outline" onclick="cerrarModal('modal-asignar')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: CAMBIAR ESTADO ═══════════════════ -->
+<div id="modal-estado" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:14px;padding:28px;width:380px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+    <div style="font-size:17px;font-weight:600;margin-bottom:4px">Actualizar Estado</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:20px" id="modal-estado-guia">Guía: —</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+      <button class="btn btn-outline" style="justify-content:flex-start" onclick="aplicarEstado('En bodega')">📦 En bodega</button>
+      <button class="btn btn-outline" style="justify-content:flex-start;color:var(--purple-dark)" onclick="aplicarEstado('En ruta')">🛵 En ruta</button>
+      <button class="btn btn-outline" style="justify-content:flex-start;color:var(--teal)" onclick="aplicarEstado('Entregado')">✅ Entregado</button>
+      <button class="btn btn-outline" style="justify-content:flex-start;color:var(--red)" onclick="aplicarEstado('Incidencia')">⚠️ Incidencia</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="cerrarModal('modal-estado')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

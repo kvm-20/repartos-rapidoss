@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rastreo de Envíos — Repartos Rápidos SAS</title>
+  <link rel="stylesheet" href="css/rastreo.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+
+<body>
+
+  <!-- ── Hero / Header ─────────────────────── -->
+  <section class="hero">
+    <nav class="hero-nav">
+      <div class="brand">
+        <div class="brand-logo">R</div>
+        <div>
+          <div class="brand-name">Repartos Rápidos</div>
+          <div class="brand-sub">Mensajería confiable en Bogotá</div>
+        </div>
+      </div>
+      <div class="nav-right">
+        <span class="nav-link">¿Eres empleado?</span>
+        <button class="btn-login" onclick="window.location.href='index.html'">Iniciar sesión</button>
+      </div>
+    </nav>
+
+    <div class="hero-label">Rastreo de envíos</div>
+    <h1 class="hero-title">¿Dónde está tu paquete?</h1>
+    <p class="hero-sub">Ingresa tu número de guía para ver el estado en tiempo real</p>
+
+    <div class="search-hero">
+      <div>
+        <div class="search-hero-label">Número de guía</div>
+        <input type="text" id="guia-input" value="RR-2025-0001" placeholder="Ej: RR-2025-0001"
+          onkeydown="if(event.key==='Enter') rastrear()" />
+      </div>
+      <button class="btn-rastrear" onclick="rastrear()">Rastrear →</button>
+    </div>
+  </section>
+
+  <!-- ── Progress bar ───────────────────────── -->
+  <div style="height:4px;background:linear-gradient(90deg,#7F77DD 60%,#e0e0f0 60%)"></div>
+
+  <!-- ── Result section ─────────────────────── -->
+  <div class="tracking-content" id="result-section">
+
+    <!-- Left column -->
+    <div style="display:flex;flex-direction:column;gap:20px">
+
+      <!-- Info card -->
+      <div class="card">
+        <div class="card-body">
+          <div class="guia-header">
+            <div>
+              <div class="guia-label">Número de guía</div>
+              <div class="guia-num" id="rastreo-guia-num">RR-2025-0001</div>
+            </div>
+            <div class="badge-enruta" id="rastreo-badge">
+              <span class="badge-dot"></span>
+              En ruta
+            </div>
+          </div>
+
+          <!-- Route -->
+          <div class="route-bar">
+            <div>
+              <div class="route-party-label">Remitente</div>
+              <div class="route-party-name" id="rastreo-rem-nombre">Carlos López</div>
+              <div class="route-party-loc" id="rastreo-rem-loc">Chapinero, Bogotá</div>
+            </div>
+            <div class="route-arrow">⟶</div>
+            <div style="text-align:right">
+              <div class="route-party-label">Destinatario</div>
+              <div class="route-party-name" id="rastreo-dest-nombre">María Torres</div>
+              <div class="route-party-loc" id="rastreo-dest-loc">Usaquén, Bogotá</div>
+            </div>
+          </div>
+
+          <!-- Timeline -->
+          <div class="timeline-title">Historial del envío</div>
+          <div class="timeline" id="rastreo-timeline">
+            <div class="tl-item done">
+              <div class="tl-dot"><span class="tl-check">✓</span></div>
+              <div class="tl-body">
+                <div class="tl-desc">Paquete recibido en bodega</div>
+                <div class="tl-meta">Hoy · 08:30 AM · Bodega Central</div>
+              </div>
+            </div>
+            <div class="tl-item done">
+              <div class="tl-dot"><span class="tl-check">✓</span></div>
+              <div class="tl-body">
+                <div class="tl-desc">Asignado al repartidor</div>
+                <div class="tl-meta">Hoy · 09:15 AM · Juan Pérez · Moto</div>
+              </div>
+            </div>
+            <div class="tl-item active">
+              <div class="tl-dot">
+                <div class="tl-ring"></div>
+              </div>
+              <div class="tl-body">
+                <div class="tl-desc">
+                  <span class="tl-tag">En curso</span>
+                  En camino a destino
+                </div>
+                <div class="tl-meta">Hoy · 10:42 AM · Cra 15 · ETA: ~20 min</div>
+              </div>
+            </div>
+            <div class="tl-item pending">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-desc">Entrega al destinatario</div>
+                <div class="tl-meta">Pendiente · ETA 11:05 AM automático</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ETA -->
+          <div class="eta-bar">
+            <div>
+              <div class="eta-label">Entrega estimada</div>
+              <div class="eta-value" id="rastreo-eta">Hoy, 11:05 AM · aprox. 20 minutos</div>
+            </div>
+            <div class="eta-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column -->
+    <div style="display:flex;flex-direction:column;gap:20px">
+
+      <!-- Map card -->
+      <div class="card map-card">
+        <!-- Mapa Leaflet real -->
+        <div id="rastreo-map" style="height:300px;width:100%;border-radius:0;"></div>
+
+        <!-- Info del repartidor -->
+        <div class="rep-card" id="rastreo-rep-card">
+          <div class="rep-left">
+            <div class="avatar-lg" id="rastreo-rep-avatar" style="background:var(--purple-bg);color:var(--purple-dark);position:relative;">
+              JP
+              <div class="online-dot"></div>
+            </div>
+            <div>
+              <div class="rep-section">Tu repartidor</div>
+              <div class="rep-name" id="rastreo-rep-nombre">Juan Pérez</div>
+              <div class="rep-vehicle" id="rastreo-rep-vehiculo">Moto · Placa BOG-123</div>
+              <div class="rep-rating">
+                <span class="star">★</span>
+                <strong id="rastreo-rep-cal">4.9</strong>
+                <span style="color:var(--text-muted);font-size:12px" id="rastreo-rep-entregas">· 247 entregas completadas</span>
+              </div>
+            </div>
+          </div>
+          <div class="rep-actions">
+            <button class="btn-contact">📞 Contactar</button>
+            <button class="btn-report">Reportar problema</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Repartos Rápidos SAS · Bogotá, Colombia</p>
+    <p style="margin-top:6px">Soporte: soporte@repartosrapidos.co · WhatsApp: +57 300 000 0000</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    let mapRastreo = null;
+    let marcadorRastreo = null;
+
+    async function rastrear() {
+      const input = document.getElementById('guia-input');
+      if (!input.value.trim()) return;
+      const guia = input.value.trim().toUpperCase();
+      const resultSection = document.getElementById('result-section');
+
+      try {
+        const paquete = await API.getPaquetePorGuia(guia);
+        if (!paquete) {
+          alert('Número de guía no encontrado. Verifique el número e intente nuevamente.\n\nGuias disponibles: RR-2025-0001, RR-2025-0002, RR-2025-0003, RR-2025-0004');
+          resultSection.style.display = 'none';
+          return;
+        }
+
+        // Actualizar info del paquete
+        document.getElementById('rastreo-guia-num').innerText = paquete.guia;
+        const badge = document.getElementById('rastreo-badge');
+        const estados = { 'En bodega': 'badge-enruta', 'En ruta': 'badge-enruta', 'Entregado': 'badge-enruta', 'Incidencia': 'badge-enruta' };
+        badge.innerHTML = `<span class="badge-dot"></span> ${paquete.estado}`;
+
+        document.getElementById('rastreo-rem-nombre').innerText = paquete.remitente.nombre;
+        document.getElementById('rastreo-rem-loc').innerText = paquete.remitente.direccion;
+        document.getElementById('rastreo-dest-nombre').innerText = paquete.destinatario.nombre;
+        document.getElementById('rastreo-dest-loc').innerText = paquete.destinatario.direccion;
+
+        // Timeline
+        let tlHtml = '';
+        (paquete.historial || []).forEach(item => {
+          let stateClass = item.estado === 'completado' ? 'done' : item.estado === 'en_curso' ? 'active' : 'pending';
+          let icon = item.estado === 'completado'
+            ? '<div class="tl-dot"><span class="tl-check">✓</span></div>'
+            : item.estado === 'en_curso'
+            ? '<div class="tl-dot"><div class="tl-ring"></div></div>'
+            : '<div class="tl-dot"></div>';
+          let tag = item.estado === 'en_curso' ? '<span class="tl-tag">En curso</span> ' : '';
+          tlHtml += `<div class="tl-item ${stateClass}">${icon}<div class="tl-body"><div class="tl-desc">${tag}${item.descripcion}</div><div class="tl-meta">${item.hora} · ${item.lugar}</div></div></div>`;
+        });
+        document.getElementById('rastreo-timeline').innerHTML = tlHtml;
+
+        // Repartidor info
+        const repCard = document.getElementById('rastreo-rep-card');
+        if (paquete.repartidorId) {
+          const reps = await API.getRepartidores();
+          const rep = reps.find(r => r.id === paquete.repartidorId);
+          if (rep) {
+            document.getElementById('rastreo-rep-nombre').innerText = rep.nombre;
+            document.getElementById('rastreo-rep-vehiculo').innerText = `${rep.vehiculo} · Placa ${rep.placa}`;
+            document.getElementById('rastreo-rep-cal').innerText = rep.calificacion;
+            document.getElementById('rastreo-rep-entregas').innerText = `· ${rep.entregas} entregas completadas`;
+            document.getElementById('rastreo-rep-avatar').innerHTML = `${rep.iniciales}<div class="online-dot"></div>`;
+          }
+          repCard.style.display = 'flex';
+
+          // Mapa Leaflet con ubicación real del repartidor
+          const ubicaciones = await API.getRepartidoresUbicaciones();
+          const ubi = ubicaciones.find(u => u.id === paquete.repartidorId);
+          if (ubi) {
+            setTimeout(() => {
+              if (!mapRastreo) {
+                mapRastreo = L.map('rastreo-map').setView([ubi.lat, ubi.lng], 14);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                  attribution: '© OpenStreetMap', maxZoom: 19
+                }).addTo(mapRastreo);
+              } else {
+                mapRastreo.setView([ubi.lat, ubi.lng], 14);
+              }
+
+              const iconHtml = `<div style="background:#534AB7;color:#fff;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,0.3)">${ubi.iniciales}</div>`;
+              const icon = L.divIcon({ html: iconHtml, className: '', iconSize: [36, 36], iconAnchor: [18, 18] });
+
+              if (marcadorRastreo) {
+                marcadorRastreo.setLatLng([ubi.lat, ubi.lng]);
+              } else {
+                marcadorRastreo = L.marker([ubi.lat, ubi.lng], { icon })
+                  .bindPopup(`<strong>${ubi.nombre}</strong><br>🛵 ${ubi.vehiculo}<br><small>Última ubicación reportada</small>`)
+                  .addTo(mapRastreo).openPopup();
+              }
+            }, 300);
+          }
+        } else {
+          repCard.style.display = 'none';
+          document.getElementById('rastreo-map').innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#888;font-size:14px">📦 Paquete aun no asignado a repartidor</div>';
+        }
+
+        resultSection.style.display = 'grid';
+        resultSection.scrollIntoView({ behavior: 'smooth' });
+      } catch (e) {
+        console.error(e);
+        alert('Error al buscar el paquete');
+      }
+    }
+  </script>
+</body>
+</html>
